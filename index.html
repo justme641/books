@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>我的書庫</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#222;--sub:#6b6b6b;--line:#e3dfd6;--accent:#2f5d50;--accent-t:#fff;--star:#f5a623;--star-off:#d4d0c6;--danger:#c0392b;--chip:#ece8de}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#222220;--text:#eee;--sub:#a09d94;--line:#37352f;--accent:#6fb59e;--accent-t:#102019;--star-off:#4a4840;--danger:#e76f5f;--chip:#33312b}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.5;padding-bottom:90px}
+header{padding:14px 16px 6px;max-width:1000px;margin:0 auto}
+.hrow{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;margin:0}
+.sub{color:var(--sub);font-size:14px}
+main{max-width:1000px;margin:0 auto;padding:0 16px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--sub);margin-top:10px}
+label input,label textarea{margin-top:4px;color:var(--text)}
+button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+button.ghost{border:none;background:transparent;font-size:20px;padding:6px 10px}
+button.small{font-size:14px;padding:6px 10px}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.tools{display:grid;gap:8px;margin:8px 0 12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--chip);border:1px solid transparent;border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--accent-t)}
+.chip b{cursor:pointer;opacity:.7}
+#list{display:grid;gap:10px;grid-template-columns:1fr}
+@media(min-width:800px){#list{grid-template-columns:1fr 1fr}}
+.card{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer}
+.cover{width:64px;height:92px;flex:none;border-radius:6px;background:var(--chip) center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:24px;overflow:hidden}
+.card .info{min-width:0;flex:1}
+.card .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .a{color:var(--sub);font-size:14px}
+.card .r{font-size:13px;color:var(--sub);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;font-size:13px}
+.badge{background:var(--chip);border-radius:6px;padding:1px 8px;font-size:12px}
+.badge.read{background:var(--accent);color:var(--accent-t)}
+.st{font-size:16px;letter-spacing:1px;background:linear-gradient(90deg,var(--star) var(--p),var(--star-off) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.rate{display:inline-flex;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;padding:4px 0}
+.rate .st{font-size:44px;letter-spacing:2px;line-height:1.1}
+.rate-row{display:flex;align-items:center;gap:10px}
+.bottombar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.bottombar button{flex:1;max-width:260px;padding:13px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:100%;height:100%;display:flex;flex-direction:column}
+@media(min-width:800px){.overlay{align-items:center}.sheet{height:auto;max-height:92vh;border-radius:16px}}
+.sh-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line)}
+.sh-body{overflow:auto;padding:4px 16px 16px;flex:1}
+.sh-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.sh-foot .primary{flex:1}
+.cover-row{display:flex;gap:12px;align-items:flex-start;margin-top:6px}
+.cover-row .cover{width:84px;height:120px}
+.grow{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lbl{font-size:14px;color:var(--sub);margin-top:14px;margin-bottom:4px}
+.tagbox{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.note{margin-top:10px;font-size:14px;color:var(--danger)}
+.note.ok{color:var(--accent)}
+.scanbox{background:#000;position:relative;flex:1;min-height:0}
+.scanbox video{width:100%;height:100%;object-fit:cover}
+.scanbox .frame{position:absolute;left:10%;right:10%;top:35%;height:30%;border:3px solid #fff8;border-radius:12px}
+.scan-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg)}
+.scan-foot .row2{grid-template-columns:1fr auto}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:50;max-width:90%;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+.empty{text-align:center;color:var(--sub);padding:40px 0}
+.hint{font-size:13px;color:var(--sub);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>📚 我的書庫</h1><button id="btnSet" class="ghost" aria-label="設定">⚙</button></div>
+  <div id="stats" class="sub"></div>
+</header>
+<main>
+  <section id="viewList">
+    <div class="tools">
+      <input id="q" type="search" placeholder="搜尋書名、作者、標籤、心得">
+      <div class="row2">
+        <select id="fStatus"><option value="">全部狀態</option><option>想讀</option><option>閱讀中</option><option>已讀</option></select>
+        <select id="fSort"><option value="added">加入時間（新→舊）</option><option value="finished">完成日期（新→舊）</option><option value="rating">星等（高→低）</option><option value="title">書名</option></select>
+      </div>
+      <div id="tagBar" class="chips"></div>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="viewSet" class="hidden">
+    <h2 style="font-size:18px">GitHub 連線設定</h2>
+    <label>GitHub 帳號<input id="sOwner" autocapitalize="off" autocomplete="off" placeholder="例如 yourname"></label>
+    <label>私有 repo 名稱（放書單資料）<input id="sRepo" autocapitalize="off" autocomplete="off" placeholder="例如 mybooks-data"></label>
+    <label>Token（Fine-grained，Contents 讀寫）<input id="sToken" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+    <label>資料檔名<input id="sPath" autocapitalize="off" value="books.json"></label>
+    <div class="hint">Token 只會存在這台裝置的瀏覽器裡，不會放進程式碼或公開 repo。</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button id="sSave" class="primary" style="flex:1">儲存並連線</button>
+      <button id="sBack">返回</button>
+    </div>
+    <div id="sNote" class="note"></div>
+    <div style="margin-top:24px"><button id="sClear" class="danger">清除此裝置的設定</button></div>
+  </section>
+</main>
+<nav class="bottombar">
+  <button id="btnScan" class="primary">📷 掃描條碼</button>
+  <button id="btnAdd">✎ 手動新增</button>
+</nav>
+
+<div id="scan" class="overlay hidden">
+  <div class="sheet" style="max-width:640px">
+    <div class="sh-head"><strong>掃描書背條碼（978 開頭）</strong><button id="scClose" class="ghost">✕</button></div>
+    <div class="scanbox"><video id="video" playsinline muted></video><div class="frame"></div></div>
+    <div class="scan-foot">
+      <div id="scMsg" class="hint" style="margin:0 0 8px">把書背的 ISBN 條碼放進框內</div>
+      <div class="row2">
+        <input id="scIsbn" inputmode="numeric" placeholder="或手動輸入 ISBN">
+        <button id="scGo" class="primary">查詢</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="editor" class="overlay hidden">
+  <div class="sheet">
+    <div class="sh-head"><strong id="edTitle">書籍</strong><button id="edClose" class="ghost">✕</button></div>
+    <div class="sh-body">
+      <div class="cover-row">
+        <div id="edCover" class="cover">📖</div>
+        <div class="grow">
+          <label style="margin-top:0">書名<input id="fTitle"></label>
+          <label>作者<input id="fAuthor"></label>
+        </div>
+      </div>
+      <div class="grid2">
+        <label>譯者<input id="fTrans"></label>
+        <label>出版社<input id="fPub"></label>
+      </div>
+      <div class="grid2">
+        <label>出版日<input id="fDate"></label>
+        <label>ISBN<input id="fIsbn" inputmode="numeric"></label>
+      </div>
+      <div class="lbl">我的評分 <span id="rateTxt"></span></div>
+      <div class="rate-row"><div id="rate" class="rate"></div><button id="rateClear" class="small">清除</button></div>
+      <div class="hint">點星星左半＝半顆、右半＝整顆；也可以按住左右滑動。</div>
+      <div class="lbl">狀態</div>
+      <div id="stat" class="chips"><span class="chip" data-s="想讀">想讀</span><span class="chip" data-s="閱讀中">閱讀中</span><span class="chip" data-s="已讀">已讀</span></div>
+      <label id="finWrap">完成日期<input id="fFin" type="date"></label>
+      <div class="lbl">標籤</div>
+      <div id="tagBox" class="tagbox"></div>
+      <input id="tagIn" placeholder="輸入後按 Enter 新增標籤">
+      <div id="tagSug" class="chips" style="margin-top:6px"></div>
+      <label>心得<textarea id="fReview" rows="6"></textarea></label>
+      <div id="edNote" class="note"></div>
+    </div>
+    <div class="sh-foot"><button id="edDel" class="danger">刪除</button><button id="edSave" class="primary">儲存</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS='bookdb.cfg';
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+let data={version:1,books:[]};
+let sha=null;
+let filterTag='';
+
+/* ---------- 小工具 ---------- */
+function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms||2200)}
+function todayStr(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function ck13(b12){let t=0;for(let i=0;i<12;i++)t+=(+b12[i])*(i%2?3:1);return (10-t%10)%10}
+function valid10(s){let t=0;for(let i=0;i<10;i++){const c=s[i]==='X'?10:+s[i];t+=(10-i)*c}return t%11===0}
+function toIsbn13(raw){
+  const s=String(raw||'').replace(/[-\s]/g,'').toUpperCase();
+  if(/^97[89]\d{10}$/.test(s)&&ck13(s.slice(0,12))===+s[12])return s;
+  if(/^\d{9}[\dX]$/.test(s)&&valid10(s)){const b='978'+s.slice(0,9);return b+ck13(b)}
+  return null;
+}
+function ratingFromX(x,left,width){
+  const f=(x-left)/width;
+  return Math.min(5,Math.max(0.5,Math.ceil(f*10)/2));
+}
+function starsHTML(v){
+  let h='';v=+v||0;
+  for(let i=0;i<5;i++){const p=Math.max(0,Math.min(100,(v-i)*100));h+=`<span class="st" style="--p:${p}%">★</span>`}
+  return h;
+}
+function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
+
+/* ---------- GitHub 讀寫 ---------- */
+const apiUrl=()=>`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(cfg.path||'books.json')}`;
+const hdr=()=>({Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+function b64enc(str){const b=new TextEncoder().encode(str);let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
+function b64dec(b64){const s=atob(b64.replace(/\n/g,''));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}
+function httpErr(status){
+  if(status===401)return 'Token 無效或已過期，請到設定重新貼上';
+  if(status===403)return 'Token 權限不足（需要該 repo 的 Contents 讀寫），或請求過於頻繁';
+  if(status===404)return '找不到 repo，請確認帳號、repo 名稱，以及 Token 已授權該 repo';
+  return '連線失敗（HTTP '+status+'）';
+}
+async function pull(){
+  const r=await fetch(apiUrl()+'?t='+Date.now(),{headers:hdr(),cache:'no-store'});
+  if(r.status===404){
+    const rr=await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`,{headers:hdr(),cache:'no-store'});
+    if(!rr.ok)throw new Error(httpErr(rr.status===401||rr.status===403?rr.status:404));
+    data={version:1,books:[]};sha=null;return; // repo 存在，只是資料檔還沒建立
+  }
+  if(!r.ok)throw new Error(httpErr(r.status));
+  const j=await r.json();
+  let d;try{d=JSON.parse(b64dec(j.content))}catch(e){throw new Error('資料檔格式錯誤')}
+  if(!d||!Array.isArray(d.books))d={version:1,books:[]};
+  data=d;sha=j.sha;
+}
+async function mutate(fn){
+  for(let i=0;i<2;i++){
+    await pull();          // 先抓最新，再套用這次的修改，避免覆蓋其他裝置的變更
+    fn(data);
+    data.updated=new Date().toISOString();
+    const body={message:'update books',content:b64enc(JSON.stringify(data,null,1))};
+    if(sha)body.sha=sha;
+    const r=await fetch(apiUrl(),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.ok){const j=await r.json();sha=j.content.sha;return}
+    if(r.status===409||r.status===422)continue;
+    throw new Error(httpErr(r.status));
+  }
+  throw new Error('寫入衝突，請再試一次');
+}
+
+/* ---------- 查書 ---------- */
+async function fetchJson(url){
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),9000);
+  try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)return null;return await r.json()}finally{clearTimeout(t)}
+}
+async function lookGoogle(isbn){
+  const j=await fetchJson('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn+'&maxResults=1');
+  const v=j&&j.items&&j.items[0]&&j.items[0].volumeInfo;if(!v||!v.title)return null;
+  return{title:v.title+(v.subtitle?'：'+v.subtitle:''),author:(v.authors||[]).join('、'),publisher:v.publisher||'',pubdate:v.publishedDate||'',
+    cover:((v.imageLinks&&(v.imageLinks.thumbnail||v.imageLinks.smallThumbnail))||'').replace(/^http:/,'https:')};
+}
+async function lookOpenLib(isbn){
+  const j=await fetchJson('https://openlibrary.org/api/books?bibkeys=ISBN:'+isbn+'&format=json&jscmd=data');
+  const v=j&&j['ISBN:'+isbn];if(!v||!v.title)return null;
+  return{title:v.title+(v.subtitle?'：'+v.subtitle:''),author:(v.authors||[]).map(a=>a.name).join('、'),
+    publisher:(v.publishers||[]).map(p=>p.name).join('、'),pubdate:v.publish_date||'',cover:(v.cover&&(v.cover.medium||v.cover.small))||''};
+}
+async function lookup(isbn){
+  let r=null;
+  try{r=await lookGoogle(isbn)}catch(e){}
+  if(!r){try{r=await lookOpenLib(isbn)}catch(e){}}
+  return r;
+}
+
+/* ---------- 書單畫面 ---------- */
+function allTags(){const s=new Set();data.books.forEach(b=>(b.tags||[]).forEach(t=>s.add(t)));return [...s].sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
+function visible(){
+  const q=$('#q').value.trim().toLowerCase(),fs=$('#fStatus').value,so=$('#fSort').value;
+  let a=data.books.filter(b=>(!fs||b.status===fs)&&(!filterTag||(b.tags||[]).includes(filterTag))&&
+    (!q||[b.title,b.author,b.publisher,b.review,(b.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const cmp={added:(x,y)=>(y.added||'').localeCompare(x.added||''),
+    finished:(x,y)=>(y.finished||'').localeCompare(x.finished||''),
+    rating:(x,y)=>(y.rating||0)-(x.rating||0),
+    title:(x,y)=>(x.title||'').localeCompare(y.title||'','zh-Hant')}[so];
+  return a.sort(cmp);
+}
+function render(){
+  const bs=data.books,yr=String(new Date().getFullYear());
+  $('#stats').textContent=`共 ${bs.length} 本・已讀 ${bs.filter(b=>b.status==='已讀').length} 本・今年已讀 ${bs.filter(b=>b.status==='已讀'&&(b.finished||'').startsWith(yr)).length} 本`;
+  const tags=allTags();
+  $('#tagBar').innerHTML=tags.map(t=>`<span class="chip${t===filterTag?' on':''}" data-t="${esc(t)}">${esc(t)}</span>`).join('');
+  const v=visible();
+  if(!v.length){$('#list').innerHTML=`<div class="empty">${bs.length?'沒有符合的書':'還沒有書，按下方「掃描條碼」開始吧'}</div>`;return}
+  $('#list').innerHTML=v.map(b=>{
+    const cv=safeUrl(b.cover);
+    return `<div class="card" data-id="${esc(b.id)}">
+      <div class="cover" style="${cv?`background-image:url('${esc(cv)}')`:''}">${cv?'':'📖'}</div>
+      <div class="info"><div class="t">${esc(b.title)}</div><div class="a">${esc(b.author)}${b.publisher?'・'+esc(b.publisher):''}</div>
+      <div class="meta">${b.rating?starsHTML(b.rating)+`<span>${b.rating}</span>`:''}<span class="badge${b.status==='已讀'?' read':''}">${esc(b.status||'')}</span>${b.finished?`<span class="sub">${esc(b.finished)}</span>`:''}</div>
+      ${(b.tags||[]).length?`<div class="meta">${b.tags.map(t=>`<span class="badge">${esc(t)}</span>`).join('')}</div>`:''}
+      ${b.review?`<div class="r">${esc(b.review)}</div>`:''}</div></div>`}).join('');
+}
+async function load(){
+  $('#list').innerHTML='<div class="empty">載入中…</div>';
+  try{await pull();render()}
+  catch(e){$('#list').innerHTML=`<div class="empty">${esc(e.message||'載入失敗')}<br><br><button id="btnRetry">重試</button> <button id="btnToSet">開啟設定</button></div>`}
+}
+
+/* ---------- 編輯畫面 ---------- */
+let cur=null,isNew=false;
+function openEditor(b,neu,note){
+  cur=JSON.parse(JSON.stringify(b));cur.tags=cur.tags||[];isNew=neu;
+  $('#edTitle').textContent=neu?'新增書籍':'編輯書籍';
+  $('#fTitle').value=cur.title||'';$('#fAuthor').value=cur.author||'';$('#fTrans').value=cur.translator||'';
+  $('#fPub').value=cur.publisher||'';$('#fDate').value=cur.pubdate||'';$('#fIsbn').value=cur.isbn||'';
+  $('#fIsbn').readOnly=!neu&&!!cur.isbn;
+  $('#fReview').value=cur.review||'';$('#fFin').value=cur.finished||'';
+  $('#tagIn').value='';
+  const cv=safeUrl(cur.cover);const c=$('#edCover');c.style.backgroundImage=cv?`url('${cv}')`:'';c.textContent=cv?'':'📖';
+  $('#edDel').classList.toggle('hidden',neu);
+  const n=$('#edNote');n.textContent=note||'';n.className='note'+(note&&note.startsWith('✓')?' ok':'');
+  renderRate();renderStatus();renderTags();
+  $('#editor').classList.remove('hidden');$('.sh-body').scrollTop=0;
+}
+function closeEditor(){$('#editor').classList.add('hidden');cur=null}
+function renderRate(){
+  $('#rate').innerHTML=starsHTML(cur.rating);
+  $('#rateTxt').textContent=cur.rating?cur.rating+' 星':'（尚未評分）';
+}
+function renderStatus(){
+  document.querySelectorAll('#stat .chip').forEach(c=>c.classList.toggle('on',c.dataset.s===cur.status));
+  $('#finWrap').classList.toggle('hidden',cur.status!=='已讀');
+}
+function renderTags(){
+  $('#tagBox').innerHTML=cur.tags.map(t=>`<span class="chip">${esc(t)}<b data-t="${esc(t)}">×</b></span>`).join('');
+  $('#tagSug').innerHTML=allTags().filter(t=>!cur.tags.includes(t)).map(t=>`<span class="chip" data-t="${esc(t)}">＋${esc(t)}</span>`).join('');
+}
+function addTag(t){t=(t||'').trim();if(t&&!cur.tags.includes(t)){cur.tags.push(t);renderTags()}$('#tagIn').value=''}
+
+/* 星等：點擊或滑動 */
+(function(){
+  const bar=$('#rate');let down=false,moved=false,prev=0;
+  const calc=e=>{const r=bar.getBoundingClientRect();return ratingFromX(e.clientX,r.left,r.width)};
+  bar.addEventListener('pointerdown',e=>{if(!cur)return;down=true;moved=false;prev=cur.rating||0;bar.setPointerCapture(e.pointerId);cur.rating=calc(e);renderRate();e.preventDefault()});
+  bar.addEventListener('pointermove',e=>{if(!down)return;const v=calc(e);if(v!==cur.rating){moved=true;cur.rating=v;renderRate()}});
+  const up=()=>{if(!down)return;down=false;if(!moved&&cur.rating===prev){cur.rating=0;renderRate()}};
+  bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',()=>{down=false});
+})();
+
+async function saveBook(){
+  const title=$('#fTitle').value.trim();
+  if(!title){$('#edNote').className='note';$('#edNote').textContent='請輸入書名';return}
+  let isbn=$('#fIsbn').value.trim();
+  if(isbn){const n=toIsbn13(isbn);if(!n){$('#edNote').className='note';$('#edNote').textContent='ISBN 格式不正確（需為有效的 10 或 13 碼）';return}isbn=n}
+  if(isNew&&isbn&&data.books.some(b=>b.isbn===isbn)){$('#edNote').className='note';$('#edNote').textContent='這本書已收藏（ISBN 重複）';return}
+  const now=new Date().toISOString();
+  const status=cur.status||'想讀';
+  const book={id:cur.id||isbn||('m'+Date.now()),isbn,title,author:$('#fAuthor').value.trim(),translator:$('#fTrans').value.trim(),
+    publisher:$('#fPub').value.trim(),pubdate:$('#fDate').value.trim(),cover:cur.cover||'',rating:cur.rating||0,
+    review:$('#fReview').value,status,finished:status==='已讀'?($('#fFin').value||todayStr()):'',
+    tags:cur.tags.slice(),added:cur.added||now,updated:now};
+  const btn=$('#edSave');btn.disabled=true;btn.textContent='儲存中…';
+  try{
+    await mutate(d=>{const i=d.books.findIndex(b=>b.id===book.id);if(i>=0)d.books[i]=book;else d.books.unshift(book)});
+    closeEditor();render();toast('已儲存到 GitHub');
+  }catch(e){$('#edNote').className='note';$('#edNote').textContent='儲存失敗：'+(e.message||e)}
+  finally{btn.disabled=false;btn.textContent='儲存'}
+}
+async function deleteBook(){
+  if(!cur||!confirm('確定要刪除「'+(cur.title||'這本書')+'」？'))return;
+  const id=cur.id,btn=$('#edDel');btn.disabled=true;
+  try{await mutate(d=>{d.books=d.books.filter(b=>b.id!==id)});closeEditor();render();toast('已刪除')}
+  catch(e){$('#edNote').className='note';$('#edNote').textContent='刪除失敗：'+(e.message||e)}
+  finally{btn.disabled=false}
+}
+
+/* ---------- 掃描 ---------- */
+let stream=null,timer=null,zxReader=null,busy=false;
+function loadZX(){return new Promise((res,rej)=>{if(window.ZXing)return res();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';s.onload=res;s.onerror=()=>rej(new Error('ZXing'));document.head.appendChild(s)})}
+function stopScan(){
+  clearInterval(timer);timer=null;
+  if(zxReader){try{zxReader.reset()}catch(e){}zxReader=null}
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  const v=$('#video');v.srcObject=null;
+  $('#scan').classList.add('hidden');busy=false;
+}
+async function startScan(){
+  if(!cfg){showSettings();return}
+  $('#scan').classList.remove('hidden');$('#scIsbn').value='';busy=false;
+  $('#scMsg').textContent='把書背的 ISBN 條碼放進框內';
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+    const v=$('#video');v.srcObject=stream;await v.play();
+  }catch(e){$('#scMsg').textContent='無法開啟相機，請允許相機權限，或在下方手動輸入 ISBN';return}
+  if('BarcodeDetector' in window){
+    let det;try{det=new BarcodeDetector({formats:['ean_13']})}catch(e){det=null}
+    if(det){
+      timer=setInterval(async()=>{
+        if(busy)return;
+        try{const c=await det.detect($('#video'));for(const x of c){const i=toIsbn13(x.rawValue);if(i){onIsbn(i);return}}}catch(e){}
+      },300);return;
+    }
+  }
+  try{
+    await loadZX();
+    const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13]);
+    zxReader=new ZXing.BrowserMultiFormatReader(hints);
+    zxReader.decodeFromVideoElement($('#video'),(res)=>{if(res&&!busy){const i=toIsbn13(res.getText());if(i)onIsbn(i)}});
+  }catch(e){$('#scMsg').textContent='此瀏覽器無法自動掃描，請手動輸入 ISBN'}
+}
+function onIsbn(isbn){if(busy)return;busy=true;if(navigator.vibrate)navigator.vibrate(60);handleIsbn(isbn)}
+async function handleIsbn(isbn){
+  $('#scMsg').textContent='查詢中…'+isbn;
+  const ex=data.books.find(b=>b.isbn===isbn);
+  if(ex){stopScan();toast('這本書已收藏，可直接編輯');openEditor(ex,false);return}
+  const info=await lookup(isbn);
+  stopScan();
+  const base={isbn,status:'想讀',rating:0,tags:[]};
+  if(info)openEditor({...base,...info},true,'✓ 已自動帶入書籍資料，請確認後補上評分與心得');
+  else openEditor(base,true,'查無此書的資料，請手動輸入書名與作者');
+}
+
+/* ---------- 設定 ---------- */
+function showSettings(){
+  $('#sOwner').value=(cfg&&cfg.owner)||'';$('#sRepo').value=(cfg&&cfg.repo)||'';$('#sToken').value=(cfg&&cfg.token)||'';$('#sPath').value=(cfg&&cfg.path)||'books.json';
+  $('#sNote').textContent='';
+  $('#viewList').classList.add('hidden');$('#viewSet').classList.remove('hidden');
+}
+function showList(){$('#viewSet').classList.add('hidden');$('#viewList').classList.remove('hidden')}
+
+/* ---------- 事件 ---------- */
+$('#btnSet').onclick=showSettings;
+$('#sBack').onclick=()=>{if(cfg)showList()};
+$('#sSave').onclick=async()=>{
+  const c={owner:$('#sOwner').value.trim(),repo:$('#sRepo').value.trim(),token:$('#sToken').value.trim(),path:$('#sPath').value.trim()||'books.json'};
+  const n=$('#sNote');n.className='note';
+  if(!c.owner||!c.repo||!c.token){n.textContent='請填寫帳號、repo 名稱與 Token';return}
+  const old=cfg;cfg=c;n.textContent='連線中…';
+  try{await pull();localStorage.setItem(LS,JSON.stringify(c));n.className='note ok';n.textContent='✓ 連線成功';showList();render()}
+  catch(e){cfg=old;n.textContent=e.message||'連線失敗'}
+};
+$('#sClear').onclick=()=>{if(confirm('清除這台裝置上的 GitHub 設定？（不會刪除 GitHub 上的資料）')){localStorage.removeItem(LS);cfg=null;data={version:1,books:[]};render();showSettings()}};
+$('#btnScan').onclick=startScan;
+$('#btnAdd').onclick=()=>{if(!cfg){showSettings();return}openEditor({status:'想讀',rating:0,tags:[]},true)};
+$('#scClose').onclick=stopScan;
+$('#scGo').onclick=()=>{const i=toIsbn13($('#scIsbn').value);if(!i){$('#scMsg').textContent='ISBN 格式不正確';return}onIsbn(i)};
+$('#scIsbn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#scGo').click()});
+$('#edClose').onclick=closeEditor;
+$('#edSave').onclick=saveBook;
+$('#edDel').onclick=deleteBook;
+$('#rateClear').onclick=()=>{cur.rating=0;renderRate()};
+$('#stat').addEventListener('click',e=>{
+  const s=e.target.dataset&&e.target.dataset.s;if(!s)return;
+  cur.status=s;
+  if(s==='已讀'){if(!$('#fFin').value)$('#fFin').value=todayStr()}else $('#fFin').value='';
+  renderStatus();
+});
+$('#tagIn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','||e.key==='，'){e.preventDefault();addTag($('#tagIn').value)}});
+$('#tagIn').addEventListener('blur',()=>{if($('#tagIn').value.trim())addTag($('#tagIn').value)});
+$('#tagBox').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t){cur.tags=cur.tags.filter(x=>x!==t);renderTags()}});
+$('#tagSug').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t)addTag(t)});
+$('#tagBar').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t===undefined)return;filterTag=(filterTag===t)?'':t;render()});
+['#q','#fStatus','#fSort'].forEach(s=>$(s).addEventListener('input',render));
+$('#list').addEventListener('click',e=>{
+  if(e.target.id==='btnRetry'){load();return}
+  if(e.target.id==='btnToSet'){showSettings();return}
+  const c=e.target.closest('.card');if(!c)return;
+  const b=data.books.find(x=>x.id===c.dataset.id);if(b)openEditor(b,false);
+});
+
+if(cfg){load()}else{render();showSettings()}
+</script>
+</body>
+</html>
