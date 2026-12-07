@@ -558,7 +558,7 @@ function cfOpts(f){
 function cfCoverOpts(){
   const o=[];
   if(cf.mode==='edit')o.push({k:'cur',name:cf.cur.cover?'目前':'目前（無）',val:cf.cur.cover||''});
-  ['taaze','books','intl'].forEach(k=>{const s=cf.srcs.find(x=>x.k===k);if(!s||s.st==='off')return;const v=s.d?(s.d.cover||''):'';o.push({k,name:s.name,val:v,na:!v})});
+  ['taaze','books','ncl','intl'].forEach(k=>{const s=cf.srcs.find(x=>x.k===k);if(!s||s.st==='off')return;const v=s.d?(s.d.cover||''):'';o.push({k,name:s.name,val:v,na:!v})});
   return o;
 }
 function cfInit(){
@@ -610,6 +610,7 @@ function openConfirm(o){
 function closeConfirm(){$('#confirm').classList.add('hidden');$('#cfBody').innerHTML='';}
 function cfApplyNow(){
   const patch={};CF_FIELDS.forEach(([f])=>patch[f]=(cf.rows[f].val||'').trim());patch.cover=cfCoverVal();
+  const ts=cf.srcs.find(x=>x.d&&x.d.translator);patch.translator=ts?ts.d.translator:'';   // 譯者不列入確認畫面，只在欄位為空時補上
   const fn=cf.onApply;closeConfirm();cf=null;fn(patch);
 }
 function cfCancelNow(){const fn=cf&&cf.onCancel;closeConfirm();cf=null;if(fn)fn()}
@@ -825,7 +826,7 @@ async function requery(){
   if(!srcs.some(s=>s.d)){setNote('所有來源都查不到。可試「用書名搜尋」或下方外部查詢'+relayHint());return}
   setNote('');
   openConfirm({mode:'edit',srcs,cur:{title:cur.title||'',author:cur.author||'',publisher:cur.publisher||'',pubdate:cur.pubdate||'',cover:cur.cover||''},
-    onApply:p=>{if(!cur)return;CF_FIELDS.forEach(([f])=>{cur[f]=p[f]});cur.cover=p.cover;syncEditor();setNote('✓ 已套用所選資料，請確認後儲存',true)}});
+    onApply:p=>{if(!cur)return;CF_FIELDS.forEach(([f])=>{cur[f]=p[f]});cur.cover=p.cover;if(p.translator&&!(cur.translator||'').trim())cur.translator=p.translator;syncEditor();setNote('✓ 已套用所選資料，請確認後儲存',true)}});
 }
 
 /* ---------- 底部彈出：更換封面、書名搜尋、篩選 ---------- */
@@ -932,7 +933,7 @@ async function handleCode(code){
     stopScan();
     const base={type:'書',isbn,status:'想讀',rating:0,tags:[]};
     if(srcs.some(s=>s.d))openConfirm({mode:'new',srcs,cur:{},
-      onApply:p=>{const b={...base};CF_FIELDS.forEach(([f])=>{if(p[f])b[f]=p[f]});if(p.cover)b.cover=p.cover;openEditor(b,true,'✓ 已套用所選資料，請確認後補上評分與心得')},
+      onApply:p=>{const b={...base};CF_FIELDS.forEach(([f])=>{if(p[f])b[f]=p[f]});if(p.cover)b.cover=p.cover;if(p.translator)b.translator=p.translator;openEditor(b,true,'✓ 已套用所選資料，請確認後補上評分與心得')},
       onCancel:()=>openEditor(base,true,'已取消匯入。可手動填寫，或按右下角放大鏡搜尋')});
     else openEditor(base,true,'所有來源都查不到這本書。可按右下角放大鏡搜尋，或用「用書名搜尋」選取結果'+relayHint());
     return;
