@@ -12,7 +12,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-size:16px;line-height:1.5;padding-bottom:96px}
 input,select,textarea,button{font:inherit;color:inherit}
-input,textarea{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
+input,textarea,select{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px}
 textarea{height:auto;min-height:44px;padding:10px 12px;line-height:22px;resize:none;display:block;overflow:hidden}
 input[type=date]{padding:0 10px}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;height:44px;padding:0 14px}
@@ -125,6 +125,35 @@ input.ro{background:var(--ro)}
 .ext::-webkit-scrollbar{display:none}
 .ext a{flex:none;height:40px;display:flex;align-items:center;padding:0 14px;border-radius:999px;background:var(--chip);color:var(--text);font-size:14px;text-decoration:none}
 .sec{font-weight:700;font-size:15px;margin:0}
+.clrb{flex:none;width:60px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:14px;display:flex;align-items:center;justify-content:center}
+.fab{position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;padding:0;background:var(--accent);color:var(--accent-t);border:none;box-shadow:0 4px 12px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:24}
+.fab .ic{width:26px;height:26px;stroke-width:2.2}
+.rad{width:100%;min-height:52px;height:auto;border:none;border-top:1px solid var(--line);border-radius:0;background:var(--card);display:flex;align-items:center;gap:12px;padding:0 14px;text-align:left;font-size:16px}
+.rad:first-child{border-top:none}
+.rad.on{background:var(--ro)}
+.rad .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--dash);flex:none;display:flex;align-items:center;justify-content:center}
+.rad.on .dot{border-color:var(--accent)}
+.rad.on .dot::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.rad .nm{flex:1}
+.rad .bd{font-size:12px;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:2px 8px}
+.rad .ex{font-size:12px;color:var(--sub)}
+.radbox{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cp{height:36px;padding:0 12px;border-radius:999px;background:var(--chip);border:none;font-size:14px}
+.cp.on{background:var(--accent);color:var(--accent-t);font-weight:600}
+.cp.na,.cp.na:disabled{background:transparent;border:1px dashed var(--dash);color:var(--sub);opacity:1}
+.cfrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.cfrow.chg{border-color:var(--accent)}
+.cfh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.tag-chg{font-size:12px;font-weight:400;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px}
+.tag-same{font-size:12px;font-weight:400;color:var(--sub)}
+.cps{display:flex;flex-wrap:wrap;gap:6px}
+.cv.m{width:84px;height:118px;border-radius:6px;font-size:30px}
+.cvp{display:flex;gap:16px;align-items:flex-end}
+.cvp>div{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px;color:var(--sub)}
+.cf-foot{display:flex;gap:10px;padding:10px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);flex:none}
+.cf-foot .primary{flex:1;height:48px;font-size:16px}
+.cf-foot button:first-child{height:48px;padding:0 18px}
+#cfStat{font-size:13px;line-height:19px;color:var(--sub)}
 .small13{font-size:13px;color:var(--sub)}
 
 /* 底部彈出 */
@@ -227,7 +256,7 @@ input.ro{background:var(--ro)}
         <div class="f"><div class="lab">狀態</div>
           <div id="stat" class="seg big"><button data-s="想讀">想讀</button><button data-s="閱讀中">閱讀中</button><button data-s="已讀">已讀</button></div>
         </div>
-        <div id="finWrap" class="f"><div class="lab">完成日期（預設今天，可修改）</div><input id="fFin" type="date" data-k="finished" aria-label="完成日期"></div>
+        <div id="finWrap" class="f"><label for="fFin" class="lab">完成日期（不確定可留空）</label><div class="urow"><input id="fFin" type="date" data-k="finished" aria-label="完成日期" style="font-size:16px"><button id="fToday" class="openb" type="button">今日</button><button id="fClr" class="clrb" type="button">清除</button></div></div>
         <div class="f"><div class="lab">標籤</div>
           <div id="tagBox" class="tagrow"></div>
           <input id="tagIn" aria-label="新增標籤" placeholder="輸入後按 Enter 新增標籤" autocomplete="off">
@@ -244,6 +273,18 @@ input.ro{background:var(--ro)}
 
       <button id="edDel" class="danger">刪除這本書</button>
     </div>
+  </div>
+</div>
+
+<!-- 新增時的右下角查詢鈕 -->
+<button id="fab" class="fab hidden" type="button"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+
+<!-- 確認匯入 -->
+<div id="confirm" class="overlay hidden" style="z-index:26">
+  <div class="sheet">
+    <div class="eh"><button id="cfClose" class="ibtn" aria-label="關閉"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><strong id="cfTitle">確認查到的資料</strong><span style="width:44px"></span></div>
+    <div id="cfBody" class="eb"></div>
+    <div class="cf-foot"><button id="cfCancel">取消</button><button id="cfApply" class="primary">套用</button></div>
   </div>
 </div>
 
@@ -272,6 +313,17 @@ input.ro{background:var(--ro)}
         <button id="sSave" class="primary" style="height:48px;font-size:16px">儲存並連線</button>
         <div id="sNote" class="note"></div>
       </div>
+      <div class="pn" style="gap:12px">
+        <h3>搜尋網站</h3>
+        <div class="small13" style="line-height:19px">選到的是預設：新增時右下角放大鏡直接用它搜尋，編輯頁的外部查詢按鈕也排在最前面。</div>
+        <div id="siteList" class="radbox"></div>
+      </div>
+      <div class="pn" style="gap:12px">
+        <h3>資料查詢轉接站</h3>
+        <div class="small13" style="line-height:19px">掃碼或「重新查詢」時，用來查讀冊、博客來、國圖的書目與封面。留空則只查 Google Books／Open Library（台灣新書常查不到）。</div>
+        <div class="f"><label for="sRelay">轉接站網址（選填）</label><input id="sRelay" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://"></div>
+        <div id="rlNote" class="note"></div>
+      </div>
       <button id="sClear" class="danger">清除這台裝置的設定</button>
     </div>
   </div>
@@ -283,19 +335,31 @@ input.ro{background:var(--ro)}
 
 <script>
 'use strict';
-const VERSION='v1.1';
+const VERSION='v1.2';
 const CHANGELOG=[
+ {v:'v1.2',d:'2026-12-07',items:['可設定「資料查詢轉接站」，掃碼／重新查詢時查讀冊、博客來、國圖，並先確認再匯入','新增時右下角浮動查詢鈕；設定可選預設搜尋網站（金石堂改為共和國）','書籍新增「分類」，篩選可依分類、只看缺資料的書','完成日期改為預設空白，新增「今日」「清除」按鈕']},
  {v:'v1.1',d:'2026-11-28',items:['書單新增封面牆檢視，可與清單切換','新增「雜誌」類型：刊名、期別、條碼、出版社網頁','編輯頁改版：書籍可記錄相關網頁、封面可貼圖片網址更換']},
  {v:'v1.0',d:'2026-11-27',items:['連線 GitHub 私有 repo，書單存取','掃描條碼自動帶入書名、作者、出版社、封面','半星評分（點選或滑動）、狀態、完成日期、標籤、心得','重複掃描提示已收藏；查不到資料可手動輸入']}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const LS='bookdb.cfg',LSV='bookdb.view';
+const LS='bookdb.cfg',LSV='bookdb.view',LSP='bookdb.pref';
+let pref={site:'books',relay:''};try{Object.assign(pref,JSON.parse(localStorage.getItem(LSP)||'{}'))}catch(e){}
+function savePref(){try{localStorage.setItem(LSP,JSON.stringify(pref))}catch(e){}}
+const CATS=['未分類','文學小說','商業理財','心理勵志','人文社科','藝術設計','生活風格','飲食','旅遊','電腦資訊','語言學習','醫療保健','其他'];
+const SITES=[
+ ['books','博客來','',q=>'https://search.books.com.tw/search/query/key/'+q],
+ ['rep','共和國','讀書共和國',q=>'https://www.google.com/search?q=site%3Abookrep.com.tw+'+q],
+ ['taaze','讀冊','',q=>'https://www.taaze.tw/rwd_searchResult.html?keyType%5B%5D=0&keyword%5B%5D='+q],
+ ['eslite','誠品','',q=>'https://www.eslite.com/search?query='+q],
+ ['google','Google','',q=>'https://www.google.com/search?q='+q]
+];
+const siteOrder=()=>{const d=SITES.find(x=>x[0]===pref.site)||SITES[0];return [d,...SITES.filter(x=>x!==d)]};
 let cfg=null;try{cfg=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
 let view='list';try{view=localStorage.getItem(LSV)==='wall'?'wall':'list'}catch(e){}
 let data={version:1,books:[],titles:{}};
 let sha=null;
-let fType='',fStatus='',fTag='',fSort='added';
+let fType='',fStatus='',fTag='',fSort='added',fCat='',fMiss=false;
 const SORTS={added:'最近加入',finished:'完成日期',rating:'星等高→低',title:'書名'};
 const IC={
  chev:'<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
@@ -459,11 +523,104 @@ async function searchCands(q){
   return out;
 }
 
+/* ---------- 轉接站（讀冊／博客來／國圖）---------- */
+function normRelay(u){u=String(u||'').trim().replace(/\/+$/,'').replace(/\/api\/lookup.*$/i,'');return /^https:\/\//i.test(u)?u:''}
+async function lookupRelay(isbn){
+  const base=normRelay(pref.relay);if(!base)return null;
+  const ac=new AbortController();const t=setTimeout(()=>ac.abort(),20000);
+  try{const r=await fetch(base+'/api/lookup?isbn='+isbn,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+const SRC_NAMES={ncl:'國圖',taaze:'讀冊',books:'博客來',intl:'國外'};
+async function lookupAll(isbn){
+  const [rl,gl]=await Promise.all([lookupRelay(isbn).catch(e=>({_err:(e&&e.message)||'失敗'})),lookup(isbn).catch(()=>null)]);
+  const srcs=[];
+  for(const k of ['ncl','taaze','books']){
+    let d=null,st='off';
+    if(rl&&rl.sources){d=rl.sources[k]||null;const z=(rl.status||{})[k]||'';st=d?'ok':(z.indexOf('error')===0?'err':'none')}
+    else if(rl&&rl._err)st='err';
+    srcs.push({k,name:SRC_NAMES[k],d,st});
+  }
+  srcs.push({k:'intl',name:SRC_NAMES.intl,d:gl,st:gl?'ok':'none'});
+  return srcs;
+}
+const relayHint=()=>normRelay(pref.relay)?'':'（尚未設定轉接站，台灣新書建議到設定填入）';
+
+/* ---------- 確認匯入（切換來源、確認後才寫入）---------- */
+const CF_FIELDS=[['title','書名'],['author','作者'],['publisher','出版社'],['pubdate','出版日']];
+let cf=null;
+function cfOpts(f){
+  const o=[];
+  if(cf.mode==='edit'){const v=(cf.cur[f]||'').trim();o.push({k:'cur',name:v?'目前':'目前（空）',val:cf.cur[f]||''})}
+  cf.srcs.forEach(s=>{if(s.st==='off')return;const v=s.d?(s.d[f]||''):'';o.push({k:s.k,name:s.name,val:v,na:!v})});
+  return o;
+}
+function cfCoverOpts(){
+  const o=[];
+  if(cf.mode==='edit')o.push({k:'cur',name:cf.cur.cover?'目前':'目前（無）',val:cf.cur.cover||''});
+  ['taaze','books','intl'].forEach(k=>{const s=cf.srcs.find(x=>x.k===k);if(!s||s.st==='off')return;const v=s.d?(s.d.cover||''):'';o.push({k,name:s.name,val:v,na:!v})});
+  return o;
+}
+function cfInit(){
+  cf.rows={};
+  for(const [f] of CF_FIELDS){
+    const o=cfOpts(f);let sel='';
+    if(cf.mode==='edit'&&(cf.cur[f]||'').trim())sel='cur';
+    else{const x=o.find(z=>z.k!=='cur'&&!z.na);sel=x?x.k:(cf.mode==='edit'?'cur':'')}
+    const x=o.find(z=>z.k===sel);cf.rows[f]={sel,val:x?x.val:''};
+  }
+  const co=cfCoverOpts();let sel='';
+  if(cf.mode==='edit'&&cf.cur.cover)sel='cur';
+  else{const x=co.find(z=>z.k!=='cur'&&!z.na);sel=x?x.k:(cf.mode==='edit'?'cur':'')}
+  cf.cover={sel};
+}
+const cfCoverVal=()=>{const x=cfCoverOpts().find(z=>z.k===cf.cover.sel);return x?x.val:''};
+function cfChanged(f){return (cf.rows[f].val||'').trim()!==(cf.cur[f]||'').trim()}
+function cfCoverChanged(){return cfCoverVal()!==(cf.cur.cover||'')}
+function cfCount(){let n=0;CF_FIELDS.forEach(([f])=>{if(cfChanged(f))n++});if(cfCoverChanged())n++;return n}
+function cfTag(ch){return ch?'<span class="tag-chg">將變更</span>':'<span class="tag-same">不變</span>'}
+function cfRefresh(){
+  CF_FIELDS.forEach(([f])=>{const ch=cfChanged(f),r=document.querySelector('[data-cfrow="'+f+'"]');if(r){r.classList.toggle('chg',ch);r.querySelector('.cfh span:last-child').outerHTML=cfTag(ch)}});
+  const n=cfCount();$('#cfApply').textContent='套用 '+n+' 項';$('#cfApply').disabled=n===0;
+}
+function cfRender(){
+  const chipB=(g,o,on)=>`<button class="cp${on?' on':''}${o.na?' na':''}"${o.na?' disabled':''} data-g="${g}" data-k="${o.k}">${esc(o.name)}${o.na?'：無':''}</button>`;
+  let h='';
+  const stat=cf.srcs.filter(s=>s.st!=='off').map(s=>`${s.name} ${s.st==='ok'?'✓':(s.st==='err'?'✗ 未回應':'無資料')}`).join('　');
+  h+=`<div id="cfStat">${esc(stat)}${normRelay(pref.relay)?'':'<br>尚未設定轉接站，只查了國外來源。'}<br>${cf.mode==='edit'?'已有內容的欄位預設「不變」，只有空欄位會預設帶入。':'預設帶入各欄位第一個有資料的來源（封面以讀冊優先）。'}按來源名稱切換，下方可再修改，確認後才寫入。</div>`;
+  for(const [f,label] of CF_FIELDS){
+    const o=cfOpts(f),ch=cfChanged(f);
+    h+=`<div class="cfrow${ch?' chg':''}" data-cfrow="${f}"><div class="cfh"><span>${label}</span>${cfTag(ch)}</div>
+      <div class="cps">${o.map(x=>chipB(f,x,cf.rows[f].sel===x.k)).join('')}</div>
+      <input data-f="${f}" aria-label="${label}" value="${esc(cf.rows[f].val)}" autocomplete="off"></div>`;
+  }
+  const co=cfCoverOpts(),cch=cfCoverChanged(),cu=cfCoverVal();
+  const tt=(cf.rows.title.val||cf.cur.title||'');
+  h+=`<div class="cfrow${cch?' chg':''}"><div class="cfh"><span>封面</span>${cfTag(cch)}</div>
+    <div class="cps">${co.map(x=>chipB('cover',x,cf.cover.sel===x.k)).join('')}</div>
+    <div class="cvp">${cf.mode==='edit'?`<div>${coverHTML({title:cf.cur.title,cover:cf.cur.cover},'m')}目前</div>`:''}<div>${coverHTML({title:tt,cover:cu},'m')}套用後</div>
+    <div style="flex:1;align-items:flex-start;line-height:1.4">封面網址會存進資料，之後不再重新抓。</div></div></div>`;
+  $('#cfBody').innerHTML=h;cfRefresh();
+}
+function openConfirm(o){
+  cf=o;cfInit();
+  $('#cfTitle').textContent=o.mode==='edit'?'確認要補的資料':'確認查到的資料';
+  cfRender();$('#confirm').classList.remove('hidden');$('#cfBody').scrollTop=0;
+}
+function closeConfirm(){$('#confirm').classList.add('hidden');$('#cfBody').innerHTML='';}
+function cfApplyNow(){
+  const patch={};CF_FIELDS.forEach(([f])=>patch[f]=(cf.rows[f].val||'').trim());patch.cover=cfCoverVal();
+  const fn=cf.onApply;closeConfirm();cf=null;fn(patch);
+}
+function cfCancelNow(){const fn=cf&&cf.onCancel;closeConfirm();cf=null;if(fn)fn()}
+
 /* ---------- 書單 ---------- */
 function allTags(){const s=new Set();data.books.forEach(b=>(b.tags||[]).forEach(t=>s.add(t)));return [...s].sort((a,b)=>a.localeCompare(b,'zh-Hant'))}
+function isMissing(b){return (b.type||'書')==='書'&&(!(b.author||'').trim()||!(b.publisher||'').trim()||!(b.pubdate||'').trim()||!b.cover)}
 function visible(){
   const q=$('#q').value.trim().toLowerCase();
   let a=data.books.filter(b=>(!fType||(b.type||'書')===fType)&&(!fStatus||b.status===fStatus)&&(!fTag||(b.tags||[]).includes(fTag))&&
+    (!fCat||(b.type==='雜誌'?false:(fCat==='__none'?!b.category:b.category===fCat)))&&(!fMiss||isMissing(b))&&
     (!q||[b.title,b.issue,b.author,b.publisher,b.review,b.note,(b.tags||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   const cmp={added:(x,y)=>(y.added||'').localeCompare(x.added||''),
     finished:(x,y)=>(y.finished||'').localeCompare(x.finished||''),
@@ -498,7 +655,8 @@ function render(){
   $('#chips').innerHTML=chip('全部',!fType&&!fStatus,'all','')+chip('書',fType==='書','type','書')+chip('雜誌',fType==='雜誌','type','雜誌')+
     ['想讀','閱讀中','已讀'].map(s=>chip(s,fStatus===s,'status',s)).join('');
   const tags=allTags();
-  $('#mTag').textContent='標籤：'+(fTag?fTag:'全部');
+  const mp=[];if(fCat)mp.push('分類：'+(fCat==='__none'?'未分類':fCat));if(fMiss)mp.push('缺資料');mp.push('標籤：'+(fTag||'全部'));
+  $('#mTag').textContent=mp.join('・');
   $('#mSort').textContent=SORTS[fSort]+' ▾';
   const L=$('#list');
   if(!cfg){L.className='rows';L.innerHTML='<div class="empty">尚未連線 GitHub<br><br><button id="btnToSet">開啟設定</button></div>';return}
@@ -525,7 +683,7 @@ function openEditor(b,neu,note){
   syncEditor();setNote(note,note&&note.startsWith('✓'));
   $('#edBody').scrollTop=0;
 }
-function closeEditor(){$('#editor').classList.add('hidden');cur=null;closeSheet()}
+function closeEditor(){$('#editor').classList.add('hidden');$('#fab').classList.add('hidden');cur=null;closeSheet()}
 function syncEditor(){
   const mag=isMag();
   $('#edTitle').textContent=(isNew?'新增':'編輯')+(mag?'雜誌':'書籍');
@@ -541,6 +699,9 @@ function syncEditor(){
   $('#edDel').textContent=mag?'刪除這一期':'刪除這本書';
   $('#edDel').classList.toggle('hidden',isNew);
   renderData();renderRate();renderStatus();renderTags();extLinks();
+  $('#fab').classList.toggle('hidden',!isNew);
+  $('#fab').setAttribute('aria-label','用'+siteOrder()[0][1]+'搜尋');
+  $('#edBody').style.paddingBottom=isNew?'96px':'';
   grow($('#fReview'));
 }
 function fld(label,k,val,o={}){
@@ -561,6 +722,7 @@ function renderData(){
   }else{
     h=`<div class="frow">${fld('出版日','pubdate',cur.pubdate,{g:3.5})}${fld('譯者','translator',cur.translator,{g:4})}</div>`+
       `<div class="frow">${fld('出版社','publisher',cur.publisher,{g:3.5})}${fld('ISBN','isbn',cur.isbn,{g:4,im:'numeric'})}</div>`+
+      `<div class="f"><label for="fCat">分類</label><select id="fCat" data-k="category" aria-label="分類">${CATS.map((c,i)=>`<option value="${i?esc(c):''}"${(cur.category||'')===(i?c:'')?' selected':''}>${esc(c)}</option>`).join('')}</select></div>`+
       urlRow('相關網頁（選填，用不到可不填）')+noteBox();
   }
   $('#dataFields').innerHTML=h;
@@ -574,7 +736,7 @@ function updateSummary(){
   if(!cur)return;
   const mag=isMag();
   const s=mag?[cur.barcode?'條碼 '+cur.barcode:'',hostOf(normUrl(cur.url))].filter(Boolean).join('・')
-            :[cur.publisher,cur.pubdate,cur.isbn?'ISBN '+cur.isbn:''].filter(Boolean).join('・');
+            :[cur.publisher,cur.pubdate,cur.category,cur.isbn?'ISBN '+cur.isbn:''].filter(Boolean).join('・');
   $('#dataSum').textContent=s||'尚無資料（點開可填寫）';
   const hasUrl=!!normUrl(cur.url);
   $('#openHead').classList.toggle('hidden',!(mag&&!dataOpen));
@@ -588,9 +750,7 @@ function extLinks(){
   const q=(!isMag()&&code)?code:(title||code);
   if(!q){$('#ext').innerHTML='';return}
   const e=encodeURIComponent(q);
-  const L=[['博客來','https://search.books.com.tw/search/query/key/'+e],['金石堂','https://www.kingstone.com.tw/search/key/'+e],
-    ['讀冊','https://www.taaze.tw/rwd_searchResult.html?keyType%5B%5D=0&keyword%5B%5D='+e],['誠品','https://www.eslite.com/search?query='+e],
-    ['Google','https://www.google.com/search?q='+e]];
+  const L=siteOrder().map(x=>[x[1],x[3](e)]);
   $('#ext').innerHTML=L.map(([n,u])=>`<a target="_blank" rel="noopener" href="${esc(u)}">${n}</a>`).join('');
 }
 function renderRate(){
@@ -638,7 +798,7 @@ async function saveBook(){
   const book={id:cur.id||isbn||('m'+Date.now()),type:mag?'雜誌':'書',isbn,barcode,issue:mag?(cur.issue||'').trim():'',title,
     author:mag?(cur.author||''):(cur.author||'').trim(),translator:mag?'':(cur.translator||'').trim(),publisher:(cur.publisher||'').trim(),
     pubdate:mag?'':(cur.pubdate||'').trim(),cover:cur.cover||'',url,note:cur.note||'',rating:cur.rating||0,review:cur.review||'',status,
-    finished:status==='已讀'?(cur.finished||todayStr()):'',tags:cur.tags.slice(),added:cur.added||now,updated:now};
+    finished:status==='已讀'?(cur.finished||''):'',category:mag?'':(cur.category||''),tags:cur.tags.slice(),added:cur.added||now,updated:now};
   const btn=$('#edSave');btn.disabled=true;btn.textContent='儲存中…';
   try{
     await mutate(d=>{
@@ -656,17 +816,16 @@ async function deleteBook(){
   catch(e){setNote('刪除失敗：'+(e.message||e))}
   finally{btn.disabled=false}
 }
-function fillEmpty(r){
-  for(const k of ['title','author','publisher','pubdate']){if(r[k]&&!(cur[k]||'').trim())cur[k]=r[k]}
-  if(r.cover&&!cur.cover)cur.cover=r.cover;
-}
 async function requery(){
   const n=toIsbn13(cur.isbn);
   if(!n){setNote('請先在「書籍資料」填入有效的 ISBN');return}
-  setNote('重新查詢中（多個來源同時查）…');
-  const r=await lookup(n);
-  if(!r){setNote('所有來源都查不到。可試「用書名搜尋」或下方外部查詢');return}
-  fillEmpty(r);syncEditor();setNote('✓ 已補上缺少的資料（來源：'+r._src+'）；已填的欄位不會被覆蓋',true);
+  setNote('查詢中（多個來源同時查，轉接站可能要幾秒）…');
+  const srcs=await lookupAll(n);
+  if(!cur)return;
+  if(!srcs.some(s=>s.d)){setNote('所有來源都查不到。可試「用書名搜尋」或下方外部查詢'+relayHint());return}
+  setNote('');
+  openConfirm({mode:'edit',srcs,cur:{title:cur.title||'',author:cur.author||'',publisher:cur.publisher||'',pubdate:cur.pubdate||'',cover:cur.cover||''},
+    onApply:p=>{if(!cur)return;CF_FIELDS.forEach(([f])=>{cur[f]=p[f]});cur.cover=p.cover;syncEditor();setNote('✓ 已套用所選資料，請確認後儲存',true)}});
 }
 
 /* ---------- 底部彈出：更換封面、書名搜尋、篩選 ---------- */
@@ -711,10 +870,20 @@ function applyCand(i){
 function filterSheet(){
   sheetMode='filter';
   const tags=allTags();
-  openSheet(`<h3>篩選與排序</h3><div class="lab">排序</div>
-    <div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(SORTS).map(([k,v])=>`<button class="chip${fSort===k?' on':''}" data-sort="${k}">${v}</button>`).join('')}</div>
+  const books=data.books.filter(b=>(b.type||'書')==='書');
+  const cats=CATS.slice(1).filter(c=>books.some(b=>b.category===c)),hasNone=books.some(b=>!b.category);
+  const ch=(on,attr,label)=>`<button class="chip${on?' on':''}" ${attr}>${esc(label)}</button>`;
+  openSheet(`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">篩選與排序</h3><button data-act="f-reset" style="height:36px;padding:0 12px;font-size:13px;border-radius:10px">重設</button></div>
+    <div class="lab">排序</div>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible">${Object.entries(SORTS).map(([k,v])=>ch(fSort===k,`data-sort="${k}"`,v)).join('')}</div>
+    <div class="lab" style="margin-top:8px">分類（只篩選書）</div>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible">${ch(!fCat,'data-catf=""','全部')}${cats.map(c=>ch(fCat===c,`data-catf="${esc(c)}"`,c)).join('')}${hasNone?ch(fCat==='__none','data-catf="__none"','未分類'):''}</div>
+    <div class="hint">只列出目前有書的分類</div>
     <div class="lab" style="margin-top:8px">標籤</div>
-    <div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip${!fTag?' on':''}" data-tagf="">全部</button>${tags.map(t=>`<button class="chip${fTag===t?' on':''}" data-tagf="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible">${ch(!fTag,'data-tagf=""','全部')}${tags.map(t=>ch(fTag===t,`data-tagf="${esc(t)}"`,t)).join('')}</div>
+    <div class="lab" style="margin-top:8px">其他</div>
+    <div class="chips" style="flex-wrap:wrap;overflow:visible">${ch(fMiss,'data-miss="1"','只看缺資料的書')}</div>
+    <div class="hint">作者、出版社、出版日或封面其中有缺的書</div>
     <button class="primary" data-act="sheet-close" style="height:48px;margin-top:8px">完成</button>`);
 }
 
@@ -756,14 +925,16 @@ function onCode(code){if(busy)return;busy=true;if(navigator.vibrate)navigator.vi
 async function handleCode(code){
   if(/^97[89]/.test(code)&&toIsbn13(code)){
     const isbn=code;
-    $('#scMsg').textContent='查詢中…'+isbn;
+    $('#scMsg').textContent='查詢中…'+isbn+'（轉接站可能要幾秒）';
     const ex=data.books.find(b=>b.isbn===isbn);
     if(ex){stopScan();toast('這本書已收藏，可直接編輯');openEditor(ex,false);return}
-    const info=await lookup(isbn);
+    const srcs=await lookupAll(isbn);
     stopScan();
     const base={type:'書',isbn,status:'想讀',rating:0,tags:[]};
-    if(info)openEditor({...base,...info},true,'✓ 已自動帶入（來源：'+info._src+'），請確認後補上評分與心得');
-    else openEditor(base,true,'所有來源都查不到這本書。可用下方「外部查詢」，或按「用書名搜尋」選取結果');
+    if(srcs.some(s=>s.d))openConfirm({mode:'new',srcs,cur:{},
+      onApply:p=>{const b={...base};CF_FIELDS.forEach(([f])=>{if(p[f])b[f]=p[f]});if(p.cover)b.cover=p.cover;openEditor(b,true,'✓ 已套用所選資料，請確認後補上評分與心得')},
+      onCancel:()=>openEditor(base,true,'已取消匯入。可手動填寫，或按右下角放大鏡搜尋')});
+    else openEditor(base,true,'所有來源都查不到這本書。可按右下角放大鏡搜尋，或用「用書名搜尋」選取結果'+relayHint());
     return;
   }
   stopScan();
@@ -777,9 +948,13 @@ function renderHelp(){
   $('#verTxt').textContent='版本 '+VERSION;
   $('#helpBody').innerHTML='<h4 style="font-size:15px;margin:0 0 8px">修改歷程</h4>'+CHANGELOG.map(c=>`<h4>${esc(c.v)}（${esc(c.d)}）</h4><ul>${c.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('');
 }
+function renderSites(){
+  $('#siteList').innerHTML=SITES.map(x=>`<button class="rad${pref.site===x[0]?' on':''}" role="radio" aria-checked="${pref.site===x[0]}" data-site="${x[0]}"><span class="dot"></span><span class="nm">${x[1]}</span>${pref.site===x[0]?'<span class="bd">預設</span>':(x[2]?`<span class="ex">${x[2]}</span>`:'')}</button>`).join('');
+}
 function showSettings(){
   $('#sOwner').value=(cfg&&cfg.owner)||'';$('#sRepo').value=(cfg&&cfg.repo)||'';$('#sToken').value=(cfg&&cfg.token)||'';$('#sPath').value=(cfg&&cfg.path)||'books.json';
   $('#sNote').textContent='';$('#sNote').className='note';
+  $('#sRelay').value=pref.relay||'';$('#rlNote').textContent='';renderSites();
   $('#helpHead').setAttribute('aria-expanded','false');$('#helpBody').classList.add('hidden');
   $('#settings').classList.remove('hidden');
 }
@@ -788,6 +963,14 @@ function hideSettings(){$('#settings').classList.add('hidden')}
 /* ---------- 事件 ---------- */
 $('#btnSet').onclick=showSettings;
 $('#sBack').onclick=hideSettings;
+$('#siteList').addEventListener('click',e=>{const b=e.target.closest('[data-site]');if(!b)return;pref.site=b.dataset.site;savePref();renderSites()});
+$('#sRelay').addEventListener('change',()=>{
+  const raw=$('#sRelay').value.trim(),n=$('#rlNote');
+  if(!raw){pref.relay='';savePref();n.className='note';n.textContent='';return}
+  const u=normRelay(raw);
+  if(!u){n.className='note';n.textContent='網址需以 https:// 開頭';return}
+  pref.relay=u;savePref();$('#sRelay').value=u;n.className='note ok';n.textContent='✓ 已儲存';
+});
 $('#helpHead').onclick=()=>{const o=$('#helpHead').getAttribute('aria-expanded')!=='true';$('#helpHead').setAttribute('aria-expanded',o?'true':'false');$('#helpBody').classList.toggle('hidden',!o)};
 $('#sSave').onclick=async()=>{
   const c={owner:$('#sOwner').value.trim(),repo:$('#sRepo').value.trim(),token:$('#sToken').value.replace(/\s+/g,''),path:$('#sPath').value.trim()||'books.json'};
@@ -826,12 +1009,29 @@ $('#edDel').onclick=deleteBook;
 $('#btnRe').onclick=requery;
 $('#btnSearch').onclick=()=>searchSheet('all');
 $('#btnCover').onclick=coverSheet;
+$('#fToday').onclick=()=>{if(!cur)return;cur.finished=todayStr();$('#fFin').value=cur.finished};
+$('#fClr').onclick=()=>{if(!cur)return;cur.finished='';$('#fFin').value=''};
+$('#fab').onclick=()=>{
+  if(!cur)return;
+  const mag=isMag(),t=(cur.title||'').trim(),q=mag?(t||cur.barcode||''):((cur.isbn||'').trim()||t);
+  if(!q){toast('請先輸入書名或 ISBN');return}
+  window.open(siteOrder()[0][3](encodeURIComponent(q)),'_blank','noopener');
+};
+$('#cfClose').onclick=cfCancelNow;$('#cfCancel').onclick=cfCancelNow;$('#cfApply').onclick=cfApplyNow;
+$('#cfBody').addEventListener('click',e=>{
+  const b=e.target.closest('.cp');if(!b||b.disabled||!cf)return;
+  const g=b.dataset.g,k=b.dataset.k;
+  if(g==='cover')cf.cover.sel=k;
+  else{const x=cfOpts(g).find(z=>z.k===k);if(!x)return;cf.rows[g]={sel:k,val:x.val}}
+  cfRender();
+});
+$('#cfBody').addEventListener('input',e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f||!cf)return;cf.rows[f].val=e.target.value;cfRefresh()});
 $('#rateClear').onclick=()=>{cur.rating=0;renderRate()};
 $('#typ').addEventListener('click',e=>{const t=e.target.dataset&&e.target.dataset.t;if(!t||!cur||cur.type===t)return;cur.type=t;syncEditor()});
 $('#stat').addEventListener('click',e=>{
   const s=e.target.dataset&&e.target.dataset.s;if(!s)return;
   cur.status=s;
-  if(s==='已讀'){if(!cur.finished)cur.finished=todayStr();$('#fFin').value=cur.finished}else{cur.finished='';$('#fFin').value=''}
+  if(s!=='已讀'){cur.finished='';$('#fFin').value=''}
   renderStatus();
 });
 $('#dataHead').addEventListener('click',e=>{
@@ -844,7 +1044,7 @@ $('#edBody').addEventListener('input',e=>{
   if(!k||!cur)return;
   cur[k]=t.value;
   if(t.tagName==='TEXTAREA')grow(t);
-  if(['title','isbn','barcode','url','publisher','pubdate'].includes(k)){updateSummary();extLinks()}
+  if(['title','isbn','barcode','url','publisher','pubdate','category'].includes(k)){updateSummary();extLinks()}
 });
 $('#edBody').addEventListener('click',e=>{
   const b=e.target.closest('[data-act=openurl]');
@@ -872,11 +1072,14 @@ $('#sheetWrap').addEventListener('click',e=>{
     }
     else if(act==='cv-search')searchSheet('cover');
     else if(act==='cand-go')doSearch();
+    else if(act==='f-reset'){fSort='added';fTag='';fCat='';fMiss=false;filterSheet();render()}
     return;
   }
   const c=e.target.closest('.cand');if(c){applyCand(+c.dataset.i);return}
   const s=e.target.closest('[data-sort]');if(s){fSort=s.dataset.sort;filterSheet();render();return}
-  const t=e.target.closest('[data-tagf]');if(t){fTag=t.dataset.tagf;filterSheet();render()}
+  const t=e.target.closest('[data-tagf]');if(t){fTag=t.dataset.tagf;filterSheet();render();return}
+  const cg=e.target.closest('[data-catf]');if(cg){fCat=cg.dataset.catf;filterSheet();render();return}
+  const ms=e.target.closest('[data-miss]');if(ms){fMiss=!fMiss;filterSheet();render()}
 });
 $('#sheetWrap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='candQ')doSearch()});
 
