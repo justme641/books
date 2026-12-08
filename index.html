@@ -289,6 +289,7 @@ input.ro{background:var(--ro)}
       <div class="pn" style="gap:12px">
         <p class="sec">資料不對或缺資料？</p>
         <div class="two"><button id="btnRe">重新查詢</button><button id="btnSearch">用書名搜尋</button></div>
+        <div id="reMsg" class="note hidden" role="status" style="line-height:20px"></div>
         <div id="reWait" class="rewait hidden" role="status">正在向轉接站查詢，通常需要 5～15 秒，請稍候…</div>
         <div class="small13">外部查詢（開新分頁）</div>
         <div id="ext" class="ext"></div>
@@ -345,7 +346,7 @@ input.ro{background:var(--ro)}
       </div>
       <div class="pn" style="gap:12px">
         <h3>資料查詢轉接站</h3>
-        <div class="small13" style="line-height:19px">掃碼或「重新查詢」時，用來查讀冊、博客來、國圖的書目與封面。留空則只查 Google Books／Open Library（台灣新書常查不到）。</div>
+        <div class="small13" style="line-height:19px">掃碼或「重新查詢」時，用來查讀冊、金石堂、國圖的書目與封面。留空則只查 Google Books／Open Library（台灣新書常查不到）。</div>
         <div class="f"><label for="sRelay">轉接站網址（選填）</label><input id="sRelay" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://"></div>
         <div id="rlNote" class="note"></div>
       </div>
@@ -362,7 +363,7 @@ input.ro{background:var(--ro)}
 'use strict';
 const VERSION='v1.3';
 const CHANGELOG=[
- {v:'v1.3',d:'2026-12-08',items:['確認匯入畫面加入「譯者」，可切換來源、可修改','新增「預約借閱中」標記（預約日期、取書日、已等天數），可篩選；取書後自動關閉並不再顯示於書單','編輯頁新增「在臺北市圖查詢」','重新查詢時顯示等待中提示','新增桌面捷徑圖示']},
+ {v:'v1.3',d:'2026-12-08',items:['確認匯入畫面加入「譯者」，可切換來源、可修改','新增「預約借閱中」標記（預約日期、取書日、已等天數），可篩選；取書後自動關閉並不再顯示於書單','編輯頁新增「在臺北市圖查詢」','重新查詢時顯示等待中提示；查無資料的說明改顯示在按鈕下方','轉接站的書店來源由博客來（被擋）改為金石堂','新增桌面捷徑圖示']},
  {v:'v1.2',d:'2026-12-07',items:['可設定「資料查詢轉接站」，掃碼／重新查詢時查讀冊、博客來、國圖，並先確認再匯入','新增時右下角浮動查詢鈕；設定可選預設搜尋網站（金石堂改為共和國）','書籍新增「分類」，篩選可依分類、只看缺資料的書','完成日期改為預設空白，新增「今日」「清除」按鈕']},
  {v:'v1.1',d:'2026-11-28',items:['書單新增封面牆檢視，可與清單切換','新增「雜誌」類型：刊名、期別、條碼、出版社網頁','編輯頁改版：書籍可記錄相關網頁、封面可貼圖片網址更換']},
  {v:'v1.0',d:'2026-11-27',items:['連線 GitHub 私有 repo，書單存取','掃描條碼自動帶入書名、作者、出版社、封面','半星評分（點選或滑動）、狀態、完成日期、標籤、心得','重複掃描提示已收藏；查不到資料可手動輸入']}
@@ -549,7 +550,7 @@ async function searchCands(q){
   return out;
 }
 
-/* ---------- 轉接站（讀冊／博客來／國圖）---------- */
+/* ---------- 轉接站（讀冊／金石堂／國圖）---------- */
 function normRelay(u){u=String(u||'').trim().replace(/\/+$/,'').replace(/\/api\/lookup.*$/i,'');return /^https:\/\//i.test(u)?u:''}
 async function lookupRelay(isbn){
   const base=normRelay(pref.relay);if(!base)return null;
@@ -557,11 +558,11 @@ async function lookupRelay(isbn){
   try{const r=await fetch(base+'/api/lookup?isbn='+isbn,{signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
   finally{clearTimeout(t)}
 }
-const SRC_NAMES={ncl:'國圖',taaze:'讀冊',books:'博客來',intl:'國外'};
+const SRC_NAMES={ncl:'國圖',taaze:'讀冊',kingstone:'金石堂',intl:'國外'};
 async function lookupAll(isbn){
   const [rl,gl]=await Promise.all([lookupRelay(isbn).catch(e=>({_err:(e&&e.message)||'失敗'})),lookup(isbn).catch(()=>null)]);
   const srcs=[];
-  for(const k of ['ncl','taaze','books']){
+  for(const k of ['ncl','taaze','kingstone']){
     let d=null,st='off';
     if(rl&&rl.sources){d=rl.sources[k]||null;const z=(rl.status||{})[k]||'';st=d?'ok':(z.indexOf('error')===0?'err':'none')}
     else if(rl&&rl._err)st='err';
@@ -584,7 +585,7 @@ function cfOpts(f){
 function cfCoverOpts(){
   const o=[];
   if(cf.mode==='edit')o.push({k:'cur',name:cf.cur.cover?'目前':'目前（無）',val:cf.cur.cover||''});
-  ['taaze','books','ncl','intl'].forEach(k=>{const s=cf.srcs.find(x=>x.k===k);if(!s||s.st==='off')return;const v=s.d?(s.d.cover||''):'';o.push({k,name:s.name,val:v,na:!v})});
+  ['taaze','kingstone','ncl','intl'].forEach(k=>{const s=cf.srcs.find(x=>x.k===k);if(!s||s.st==='off')return;const v=s.d?(s.d.cover||''):'';o.push({k,name:s.name,val:v,na:!v})});
   return o;
 }
 function cfInit(){
@@ -711,7 +712,7 @@ const isMag=()=>cur&&cur.type==='雜誌';
 function setNote(msg,ok){const n=$('#edNote');n.className='note'+(ok?' ok':'');n.textContent=msg||''}
 function openEditor(b,neu,note){
   cur=JSON.parse(JSON.stringify(b));cur.tags=cur.tags||[];cur.type=cur.type||'書';cur.status=cur.status||'想讀';cur.reserved=!!cur.reserved&&!cur.pdate;
-  isNew=neu;dataOpen=false;
+  isNew=neu;dataOpen=false;reMsg('');
   $('#tagIn').value='';
   $('#editor').classList.remove('hidden');
   syncEditor();setNote(note,note&&note.startsWith('✓'));
@@ -862,15 +863,16 @@ async function deleteBook(){
   catch(e){setNote('刪除失敗：'+(e.message||e))}
   finally{btn.disabled=false}
 }
+function reMsg(t){const e=$('#reMsg');e.textContent=t||'';e.classList.toggle('hidden',!t)}
 function reBusy(on){const b=$('#btnRe');b.disabled=on;b.classList.toggle('busy',on);b.innerHTML=on?'<span class="spin"></span>查詢中…':'重新查詢';$('#reWait').classList.toggle('hidden',!on)}
 async function requery(){
   const n=toIsbn13(cur.isbn);
-  if(!n){setNote('請先在「書籍資料」填入有效的 ISBN');return}
-  setNote('');reBusy(true);
+  if(!n){reMsg('請先在「書籍資料」填入有效的 ISBN');return}
+  setNote('');reMsg('');reBusy(true);
   let srcs;
   try{srcs=await lookupAll(n)}finally{reBusy(false)}
   if(!cur)return;
-  if(!srcs.some(s=>s.d)){setNote('所有來源都查不到。可試「用書名搜尋」或下方外部查詢'+relayHint());return}
+  if(!srcs.some(s=>s.d)){reMsg('所有來源都查不到。可試「用書名搜尋」或下方外部查詢'+relayHint());return}
   setNote('');
   openConfirm({mode:'edit',srcs,cur:{title:cur.title||'',author:cur.author||'',translator:cur.translator||'',publisher:cur.publisher||'',pubdate:cur.pubdate||'',cover:cur.cover||''},
     onApply:p=>{if(!cur)return;CF_FIELDS.forEach(([f])=>{cur[f]=p[f]});cur.cover=p.cover;syncEditor();setNote('✓ 已套用所選資料，請確認後儲存',true)}});
